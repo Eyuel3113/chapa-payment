@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chapa-Payment</title>
+</head>
+<body>
+  <h2>Pay with Chapa</h2>
+  <button id="payBtn">Pay 100 ETB</button>
+
+  <script>
+    document.getElementById("payBtn").addEventListener("click", async () => {
+      try {
+        const res = await fetch("http://localhost:5000/api/payment/initialize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            amount: 100,
+            email: "eyuelendale26@gmail.com",
+            first_name: "Eyuel",
+            last_name: "Endale",
+            phone_number: "0936634537"
+          })
+        });
+
+        const data = await res.json();
+        if (data.status === "success") {
+          window.location.href = data.data.checkout_url; // redirect to chapa checkout
+        } else {
+          alert("Payment init failed");
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Error starting payment");
+      }
+    });
+  </script>
+</body>
+</html>
