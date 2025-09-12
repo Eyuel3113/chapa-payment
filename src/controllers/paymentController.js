@@ -82,10 +82,15 @@ exports.thankYou = async (req, res) => {
     const paymentData = response.data.data;
 
     if (paymentData.status === "success") {
-      // 🔥 Call your SMS microservice (port 4000)
+      // Call your SMS microservice (port 4000) 
       await axios.post("http://localhost:4000/send-sms", {
         to: paymentData.phone_number,
-        message: ` Payment of ${paymentData.amount} ETB received successfully. Thank you, ${paymentData.first_name}!`
+        message: ` Payment of ${paymentData.amount} ETB paid successfully. Thank you, ${paymentData.first_name}!`
+      });
+      // Call your email microservice (port 6000)
+       await axios.post("http://localhost:6000/send-mail", {
+        email: paymentData.email,
+        message: ` Payment of ${paymentData.amount} ETB paid successfully. Thank you, ${paymentData.first_name}!`
       });
 
       return res.send("<h2> Payment Successful – SMS Sent</h2>");
@@ -94,7 +99,7 @@ exports.thankYou = async (req, res) => {
     }
   } catch (error) {
     console.error(error.response?.data || error.message);
-    res.status(500).send("<h2>Error verifying payment</h2>");
+    res.status(500).send("<h2> Error verifying payment</h2>");
   }
 };
 
