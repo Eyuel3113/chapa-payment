@@ -63,8 +63,7 @@ exports.initializePayment = async (req, res) => {
         phone_number,
         tx_ref,
         callback_url: `http://localhost:5000/api/payment/verify/${tx_ref}`,
-         return_url: `http://localhost:5000/api/payment/thankyou`,
-        // return_url: "https://www.google.com/",
+        return_url: `http://localhost:5000/api/payment/thankyou`,
         customization: {
           title: "Payment Example",
           description: "Chapa integration in Node.js"
