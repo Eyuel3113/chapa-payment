@@ -66,19 +66,42 @@ exports.verifyPayment = async (req, res) => {
 
 
 //thank you
-exports.thankYou =async (req,res)=>{
-  const tx_ref=req.query;
-  try{
-   console.log(tx_ref);
-   res.send("Payment completed. Thank you!");
+const axios = require("axios");
+exports.thankYou = async (req, res) => {
+  const { tx_ref } = req.query;
 
-  }catch(error){
+  try {
+    // Verify payment
+    const response = await axios.get(
+      `https://api.chapa.co/v1/transaction/verify/${tx_ref}`,
+      {
+        headers: { Authorization: `Bearer ${process.env.CHAPA_SECRET_KEY}` },
+      }
+    );
+
+    const paymentData = response.data.data;
+
+    if (paymentData.status === "success") {
+      // 🔥 Call your SMS microservice (port 4000)
+      await axios.post("http://localhost:4000/send-sms", {
+        to: paymentData.phone_number,
+        message: ` Payment of ${paymentData.amount} ETB received successfully. Thank you, ${paymentData.first_name}!`
+      });
+
+      return res.send("<h2> Payment Successful – SMS Sent</h2>");
+    } else {
+      return res.send("<h2> Payment Failed</h2>");
+    }
+  } catch (error) {
     console.error(error.response?.data || error.message);
-    res.status(500).json({ error: error.response?.data || "Faild" });
-
+    res.status(500).send("<h2>Error verifying payment</h2>");
   }
-}
+};
 
+
+
+
+//failed
 exports.failed =async (req,res)=>{
   const tx_ref=req.query;
   try{
